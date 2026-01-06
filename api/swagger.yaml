@@ -1,0 +1,448 @@
+openapi: 3.0.0
+info:
+  title: ConfigurateurPC API
+  version: 1.0.0
+  description: API pour configuration de PC sur mesure
+  contact:
+    name: ConfigurateurPC Support
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:5000
+    description: Développement
+  - url: https://api.configurateurpc.com
+    description: Production
+paths:
+  /:
+    get:
+      summary: Information API
+      responses:
+        '200':
+          description: Information sur l'API
+  /api/categories:
+    get:
+      summary: Lister toutes les catégories
+      tags:
+        - Catégories
+      responses:
+        '200':
+          description: Liste des catégories
+  /api/components:
+    get:
+      summary: Lister tous les composants
+      tags:
+        - Composants
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+          description: Filtrer par catégorie
+      responses:
+        '200':
+          description: Liste des composants
+    post:
+      summary: Créer un composant (admin)
+      tags:
+        - Composants
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - category
+                - brand
+                - title
+              properties:
+                category: { type: string, example: "CPU" }
+                brand: { type: string, example: "Intel" }
+                title: { type: string, example: "Core i9-13900K" }
+                description: { type: string, example: "Processeur haute performance" }
+                model: { type: string, example: "i9-13900K" }
+                specs: 
+                  type: object
+                  example: { cores: 24, frequency: "3.0 GHz" }
+                image: { type: string, example: "https://..." }
+      responses:
+        '201':
+          description: Composant créé
+        '401':
+          description: Non authentifié
+        '403':
+          description: Pas d'accès admin
+  /api/components/{id}:
+    get:
+      summary: Récupérer détails d'un composant
+      tags:
+        - Composants
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Détails du composant
+        '404':
+          description: Composant non trouvé
+    put:
+      summary: Modifier un composant (admin)
+      tags:
+        - Composants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brand: { type: string }
+                title: { type: string }
+                description: { type: string }
+      responses:
+        '200':
+          description: Composant modifié
+    delete:
+      summary: Supprimer un composant (admin)
+      tags:
+        - Composants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Composant supprimé
+  /api/partners:
+    get:
+      summary: Lister tous les partenaires
+      tags:
+        - Partenaires
+      responses:
+        '200':
+          description: Liste des partenaires
+    post:
+      summary: Créer un partenaire (admin)
+      tags:
+        - Partenaires
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - url
+              properties:
+                name: { type: string, example: "Amazon" }
+                url: { type: string, example: "https://amazon.fr" }
+                affiliationDetails: 
+                  type: object
+                  example: { commissionRate: "5%", conditions: "..." }
+      responses:
+        '201':
+          description: Partenaire créé
+  /api/partners/{id}:
+    get:
+      summary: Récupérer un partenaire
+      tags:
+        - Partenaires
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Détails partenaire
+    put:
+      summary: Modifier un partenaire (admin)
+      tags:
+        - Partenaires
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                url: { type: string }
+      responses:
+        '200':
+          description: Partenaire modifié
+    delete:
+      summary: Supprimer un partenaire (admin)
+      tags:
+        - Partenaires
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Partenaire supprimé
+  /api/prices:
+    get:
+      summary: Lister tous les prix
+      tags:
+        - Prix
+      responses:
+        '200':
+          description: Liste des prix
+    post:
+      summary: Créer/modifier un prix (admin)
+      tags:
+        - Prix
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - componentId
+                - partnerId
+                - price
+              properties:
+                componentId: { type: string }
+                partnerId: { type: string }
+                price: { type: number, example: 299.99 }
+      responses:
+        '201':
+          description: Prix créé
+  /api/configurations:
+    get:
+      summary: Récupérer mes configurations
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste mes configurations
+    post:
+      summary: Créer une configuration
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - components
+              properties:
+                name: { type: string, example: "Gaming PC 2024" }
+                components: 
+                  type: array
+                  items: { type: string }
+                  example: ["comp_id_1", "comp_id_2"]
+      responses:
+        '201':
+          description: Configuration créée
+  /api/configurations/{id}:
+    get:
+      summary: Récupérer détails configuration
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Détails configuration
+    put:
+      summary: Modifier une configuration
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                components: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: Configuration modifiée
+    delete:
+      summary: Supprimer une configuration
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Configuration supprimée
+  /api/configurations/{id}/export:
+    get:
+      summary: Exporter configuration en PDF
+      tags:
+        - Configurations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Fichier PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+  /api/users/register:
+    post:
+      summary: Créer un compte utilisateur
+      tags:
+        - Utilisateurs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name: { type: string, example: "Jean Dupont" }
+                email: { type: string, example: "jean@example.com" }
+                password: { type: string, example: "SecurePass123!" }
+      responses:
+        '201':
+          description: Utilisateur créé
+        '400':
+          description: Email déjà existant
+  /api/users/login:
+    post:
+      summary: Se connecter
+      tags:
+        - Utilisateurs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email: { type: string, example: "jean@example.com" }
+                password: { type: string, example: "SecurePass123!" }
+      responses:
+        '200':
+          description: JWT token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+        '401':
+          description: Identifiants invalides
+  /api/users/me:
+    get:
+      summary: Récupérer profil utilisateur
+      tags:
+        - Utilisateurs
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil utilisateur
+  /api/users:
+    get:
+      summary: Lister tous les utilisateurs (admin)
+      tags:
+        - Utilisateurs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: name
+          in: query
+          schema: { type: string }
+        - name: email
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Liste utilisateurs
+  /api/users/{id}:
+    get:
+      summary: Détails d'un utilisateur (admin)
+      tags:
+        - Utilisateurs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Détails utilisateur
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT reçu lors du login
